@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>영상 자막·글씨 지우개</title>
+<meta name="description" content="영상에 박힌 자막·워터마크·효과 글씨를 지우고 원본 화면만 남깁니다. 파일은 업로드되지 않고 브라우저 안에서 처리됩니다." />
+<meta name="theme-color" content="#c8342b" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="자막 지우개" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c8342b'/%3E%3Crect x='6' y='20' width='20' height='4' rx='2' fill='%23fff' opacity='.35'/%3E%3Cpath d='M9 9l14 10M23 9L9 19' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/clean/styles.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <h1>영상 자막·글씨 지우개</h1>
+    <p class="tagline">영상에 새겨진 자막, 워터마크, 효과 글씨를 지우고 그 자리를 원래 배경으로 되살립니다.</p>
+    <p class="privacy">영상은 <strong>기기 밖으로 나가지 않습니다.</strong> 업로드 없이 브라우저 안에서 처리합니다.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="unsupported" class="notice error" hidden></div>
+
+  <!-- 1단계: 파일 고르기 -->
+  <section class="panel" id="pickPanel" aria-label="영상 선택">
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="video/*" />
+      <span class="drop-title">영상 파일을 고르거나 여기로 끌어다 놓으세요</span>
+      <span class="hint">mp4 · mov · webm — 길이가 짧을수록 빨리 끝납니다</span>
+    </label>
+  </section>
+
+  <!-- 2단계: 지울 곳 정하기 -->
+  <section class="panel" id="editorPanel" hidden aria-label="지울 곳 정하기">
+    <div class="stage">
+      <canvas id="preview"></canvas>
+      <canvas id="overlay"></canvas>
+      <div class="stage-badge" id="stageBadge">원본</div>
+    </div>
+
+    <div class="stage-bar">
+      <label class="slider-label">장면 선택
+        <input type="range" id="scrub" min="0" max="100" value="0" />
+      </label>
+      <button type="button" id="previewBtn" class="primary small">이 장면으로 미리보기</button>
+      <button type="button" id="compareBtn" class="ghost small" hidden>원본과 비교</button>
+    </div>
+
+    <p class="meta" id="meta"></p>
+
+    <fieldset class="modes">
+      <legend>지우는 방법</legend>
+      <label><input type="radio" name="mode" value="auto" checked /> <span>자동으로 찾아 지우기</span><em>화면 전체에서 글자처럼 보이는 것을 찾습니다</em></label>
+      <label><input type="radio" name="mode" value="region" /> <span>지정한 곳에서만 찾기</span><em>자막 영역만 정해 두면 오작동이 줄어듭니다</em></label>
+      <label><input type="radio" name="mode" value="manual" /> <span>지정한 곳 통째로 지우기</span><em>로고·워터마크처럼 위치가 고정된 경우</em></label>
+    </fieldset>
+
+    <div class="region-tools" id="regionTools">
+      <p class="hint">화면 위를 드래그하면 영역이 생기고, 영역을 누르면 지워집니다.</p>
+      <div class="button-row">
+        <button type="button" id="presetBottom" class="ghost small">아래쪽 자막 자리</button>
+        <button type="button" id="presetTop" class="ghost small">위쪽 자막 자리</button>
+        <button type="button" id="clearRegions" class="ghost small">영역 모두 지우기</button>
+      </div>
+    </div>
+
+    <details class="options">
+      <summary>세부 설정</summary>
+      <div class="options-grid">
+        <label class="slider-label">감도 <span class="value" id="sensitivityValue">보통</span>
+          <input type="range" id="sensitivity" min="0" max="100" value="50" />
+          <em>높이면 흐린 글자까지 잡지만 배경을 잘못 지울 수 있습니다</em>
+        </label>
+
+        <label class="slider-label">글자 두께 <span class="value" id="strokeValue">자동</span>
+          <input type="range" id="stroke" min="0" max="16" value="0" />
+          <em>0이면 화면 크기에 맞춰 자동으로 정합니다</em>
+        </label>
+
+        <label class="slider-label">여백 넓히기 <span class="value" id="growValue">3px</span>
+          <input type="range" id="grow" min="0" max="10" value="3" />
+          <em>글자 테두리와 그림자까지 덮습니다</em>
+        </label>
+
+        <label class="slider-label">앞뒤 참고 프레임 <span class="value" id="windowValue">±3</span>
+          <input type="range" id="window" min="0" max="6" value="3" />
+          <em>많을수록 배경을 정확히 되살리지만 느려집니다</em>
+        </label>
+
+        <label class="select-label">출력 크기
+          <select id="size">
+            <option value="0" selected>원본 그대로</option>
+            <option value="1920">긴 변 1920px</option>
+            <option value="1280">긴 변 1280px</option>
+            <option value="854">긴 변 854px</option>
+          </select>
+        </label>
+
+        <label class="select-label">화질
+          <select id="quality">
+            <option value="0.7">가볍게</option>
+            <option value="1" selected>표준</option>
+            <option value="1.6">높게</option>
+          </select>
+        </label>
+
+        <label class="check"><input type="checkbox" id="keepAudio" checked /> 소리 유지</label>
+      </div>
+    </details>
+
+    <div class="button-row main-actions">
+      <button type="button" id="startBtn" class="primary">전체 영상 처리하기</button>
+      <button type="button" id="resetBtn" class="ghost">다른 영상 고르기</button>
+    </div>
+
+    <div id="editorNotice" class="notice" hidden></div>
+  </section>
+
+  <!-- 3단계: 처리 중 -->
+  <section class="panel" id="progressPanel" hidden aria-label="처리 상황">
+    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    <p class="progress-text" id="progressText">준비 중…</p>
+    <button type="button" id="cancelBtn" class="ghost small">중단</button>
+  </section>
+
+  <!-- 4단계: 결과 -->
+  <section class="panel" id="resultPanel" hidden aria-label="결과">
+    <video id="resultVideo" controls playsinline></video>
+    <p class="meta" id="resultMeta"></p>
+    <div class="button-row">
+      <a id="downloadLink" class="primary" download>영상 내려받기</a>
+      <button type="button" id="againBtn" class="ghost">설정 바꿔서 다시</button>
+    </div>
+    <div id="resultWarnings" class="notice" hidden></div>
+  </section>
+
+  <section class="panel guide">
+    <h2>잘 지우려면</h2>
+    <ul>
+      <li><strong>자막 자리를 지정</strong>하면 결과가 가장 깔끔합니다. 화면 전체를 훑을 때보다 배경을 잘못 건드릴 일이 없습니다.</li>
+      <li><strong>배경이 움직이는 영상</strong>일수록 잘 지워집니다. 자막 뒤의 배경이 앞뒤 프레임에 드러나 있으면 그 화면을 그대로 가져옵니다.</li>
+      <li>글자에 <strong>테두리나 그림자</strong>가 있으면 «여백 넓히기»를 4~6px로 올려 보세요.</li>
+      <li>고정된 <strong>로고·워터마크</strong>는 «지정한 곳 통째로 지우기»가 낫습니다.</li>
+      <li>처리 시간은 길이와 화면 크기에 비례합니다. 먼저 «이 장면으로 미리보기»로 설정을 맞춘 뒤 전체를 돌리세요.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap site-footer">
+  <p>브라우저 안에서만 동작합니다 · <a href="/">유튜브 스크립트 문서화 도구</a></p>
+</footer>
+
+<script type="module" src="/clean/app.js"></script>
+</body>
+</html>
