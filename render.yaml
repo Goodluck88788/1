@@ -1,0 +1,17 @@
+# Render(render.com) 배포 설정 파일.
+# "New +" -> "Blueprint" 에서 이 저장소를 선택하면 아래 값을 자동으로 읽어 설정을 채워 준다.
+# 이 파일 없이 "New +" -> "Web Service" 로 수동 배포해도 똑같이 동작한다.
+services:
+  - type: web
+    name: youtube-script-to-document
+    env: node
+    plan: free
+    branch: claude/youtube-script-to-document-k0i0s8
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ANTHROPIC_API_KEY
+        sync: false

@@ -163,6 +163,35 @@ button.primary:disabled { opacity: .55; cursor: progress; }
 
 .footer { margin-bottom: 3rem; }
 
+/* 좁은 화면(휴대폰)에서 요소가 겹치거나 잘리지 않도록 조정한다. */
+@media (max-width: 560px) {
+  .wrap { width: calc(100% - 1.5rem); }
+  .site-header { padding: 1.5rem 0 1rem; }
+  .site-header h1 { font-size: 1.3rem; }
+
+  .field-row { flex-direction: column; }
+  .field-row input[type="url"] { flex: 1 1 auto; width: 100%; }
+  .field-row button.primary { width: 100%; }
+
+  .options-grid { grid-template-columns: 1fr; }
+
+  .meta-card { flex-direction: column; align-items: flex-start; }
+  .meta-card img { width: 100%; max-width: 220px; }
+
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .tabs, .actions { justify-content: stretch; }
+  .tabs button, .actions button { flex: 1 1 auto; }
+
+  .view { padding: 1rem; }
+  .document .doc-title { font-size: 1.2rem; }
+}
+
+/* 버튼과 체크박스를 손가락으로도 쉽게 누를 수 있게 최소 크기를 보장한다. */
+@media (pointer: coarse) {
+  button { min-height: 44px; }
+  input[type="checkbox"] { width: 20px; height: 20px; }
+}
+
 @media print {
   .site-header, .panel, .toolbar, .footer, .meta-card img, #status, #warnings, #error { display: none !important; }
   body { background: #fff; color: #000; }
