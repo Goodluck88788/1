@@ -199,3 +199,15 @@ button.primary:disabled { opacity: .55; cursor: progress; }
   .stamp { border: 0; color: #666; }
   .wrap { width: 100%; }
 }
+
+.app-switch { margin: 0 0 1rem; font-size: .9rem; }
+.app-switch a {
+  display: inline-block;
+  padding: .55rem .9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+.app-switch a:hover { border-color: var(--accent); color: var(--accent); }

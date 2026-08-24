@@ -1,4 +1,6 @@
-// 유튜브 자막 → 문어체 문서 변환 웹앱 서버
+// 웹앱 서버
+//   /        유튜브 자막 → 문어체 문서 변환 (API 사용)
+//   /clean/  영상 자막·글씨 지우개 (브라우저 안에서만 처리, 서버 API 없음)
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -128,7 +130,8 @@ app.use((req, res) => res.status(404).json({ error: '요청한 경로를 찾을 
 
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
-    console.log(`유튜브 스크립트 문서화 앱: http://localhost:${PORT}`);
+    console.log(`유튜브 스크립트 문서화: http://localhost:${PORT}`);
+    console.log(`영상 자막 지우개:     http://localhost:${PORT}/clean/`);
     console.log(`AI 다듬기: ${isAvailable() ? '사용 가능' : '비활성 (ANTHROPIC_API_KEY 없음)'}`);
   });
 }

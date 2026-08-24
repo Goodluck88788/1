@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "유튜브 영상 주소로 자막을 추출해 문어체 문서로 정리하는 웹앱",
+  "description": "자막 정리 도구 모음 — 유튜브 자막을 문어체 문서로 정리하고, 영상에 박힌 자막·글씨를 지운다",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -17,5 +17,8 @@
     "@anthropic-ai/sdk": "^0.120.0",
     "express": "^5.1.0",
     "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "mp4box": "^2.4.1"
   }
 }
